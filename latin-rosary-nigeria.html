@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rosarium Sanctum — Pray the Rosary in Latin</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --gold-dim: #7a6230;
+    --cream: #f5efe0;
+    --parchment: #ede0c4;
+    --deep: #0d0a06;
+    --dark-brown: #1a1208;
+    --medium-brown: #2e1f0a;
+    --vine: #3a2a0a;
+    --red-accent: #8b1a1a;
+    --blue-divine: #1a2a6c;
+    --text-main: #2a1a06;
+    --text-light: #5a3e1b;
+    --shadow-gold: rgba(201,168,76,0.3);
+    --glow: rgba(201,168,76,0.15);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--deep);
+    color: var(--cream);
+    font-family: 'EB Garamond', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Parchment texture background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(42,26,6,0.6) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(26,18,8,0.8) 0%, transparent 60%),
+      radial-gradient(ellipse at 50% 50%, rgba(46,31,10,0.4) 0%, transparent 80%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.3;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+
+  /* ─── HEADER ─── */
+  .header {
+    text-align: center;
+    padding: 40px 0 30px;
+    position: relative;
+  }
+
+  .cross-icon {
+    font-size: 2.5rem;
+    color: var(--gold);
+    filter: drop-shadow(0 0 12px var(--shadow-gold));
+    margin-bottom: 12px;
+    display: block;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .header h1 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.4rem, 5vw, 2.2rem);
+    color: var(--gold-light);
+    text-shadow: 0 0 30px var(--shadow-gold), 0 2px 4px rgba(0,0,0,0.8);
+    letter-spacing: 0.05em;
+    line-height: 1.3;
+  }
+
+  .header .subtitle {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    color: var(--gold-dim);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  .divider {
+    width: 200px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 16px auto;
+  }
+
+  .divider-ornament {
+    text-align: center;
+    color: var(--gold-dim);
+    font-size: 1.1rem;
+    margin: 4px 0;
+    letter-spacing: 0.5em;
+  }
+
+  /* ─── SCREENS ─── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ─── WELCOME SCREEN ─── */
+  .welcome-card {
+    background: linear-gradient(135deg, rgba(46,31,10,0.9), rgba(26,18,8,0.95));
+    border: 1px solid var(--gold-dim);
+    border-radius: 4px;
+    padding: 30px 24px;
+    margin: 20px 0;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(201,168,76,0.1);
+  }
+
+  .welcome-card h2 {
+    font-family: 'Cinzel', serif;
+    color: var(--gold-light);
+    font-size: 1.1rem;
+    margin-bottom: 16px;
+    text-align: center;
+    letter-spacing: 0.1em;
+  }
+
+  .welcome-card p {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: var(--parchment);
+    margin-bottom: 12px;
+  }
+
+  /* ─── MYSTERY SELECTOR ─── */
+  .mystery-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 24px 0;
+  }
+
+  .mystery-btn {
+    background: rgba(46,31,10,0.8);
+    border: 1px solid var(--gold-dim);
+    color: var(--parchment);
+    padding: 18px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mystery-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--shadow-gold), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .mystery-btn:hover::before, .mystery-btn.selected::before { opacity: 1; }
+
+  .mystery-btn:hover, .mystery-btn.selected {
+    border-color: var(--gold);
+    color: var(--gold-light);
+    box-shadow: 0 0 20px var(--shadow-gold);
+  }
+
+  .mystery-btn .mystery-emoji { font-size: 1.8rem; display: block; margin-bottom: 8px; }
+  .mystery-btn .mystery-day { font-size: 0.65rem; color: var(--gold-dim); display: block; margin-top: 4px; font-family: 'EB Garamond', serif; }
+
+  /* ─── ROSARY BEADS VISUAL ─── */
+  .beads-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+    padding: 12px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 40px;
+    border: 1px solid rgba(201,168,76,0.15);
+  }
+
+  .bead {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #5a3e1b, #1a1208);
+    border: 1px solid var(--gold-dim);
+    transition: all 0.4s ease;
+    flex-shrink: 0;
+  }
+
+  .bead.pater {
+    width: 18px; height: 18px;
+    background: radial-gradient(circle at 35% 35%, var(--gold), var(--gold-dim));
+    border-color: var(--gold-light);
+    box-shadow: 0 0 8px var(--shadow-gold);
+  }
+
+  .bead.done {
+    background: radial-gradient(circle at 35% 35%, var(--gold-light), var(--gold));
+    border-color: var(--gold-light);
+    box-shadow: 0 0 10px var(--shadow-gold);
+  }
+
+  .bead.current {
+    animation: pulse-bead 1s ease-in-out infinite;
+    background: radial-gradient(circle at 35% 35%, #fff9e6, var(--gold-light));
+    border-color: #fff;
+  }
+
+  @keyframes pulse-bead {
+    0%, 100% { box-shadow: 0 0 6px var(--gold-light); }
+    50% { box-shadow: 0 0 18px var(--gold-light), 0 0 30px var(--shadow-gold); }
+  }
+
+  /* ─── DECADE DISPLAY ─── */
+  .decade-info {
+    text-align: center;
+    margin: 12px 0;
+  }
+
+  .decade-info .decade-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    color: var(--gold-dim);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .decade-info .mystery-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    color: var(--gold-light);
+    margin-top: 4px;
+  }
+
+  /* ─── PRAYER CARD ─── */
+  .prayer-card {
+    background: linear-gradient(160deg, rgba(46,31,10,0.95), rgba(13,10,6,0.98));
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 4px;
+    padding: 28px 24px;
+    margin: 16px 0;
+    box-shadow: 0 12px 50px rgba(0,0,0,0.7), inset 0 1px 0 rgba(201,168,76,0.1);
+    position: relative;
+  }
+
+  .prayer-card::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: 30px; right: 30px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .prayer-name {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    color: var(--gold-dim);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .prayer-name::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--gold-dim), transparent);
+  }
+
+  .latin-text {
+    font-size: clamp(1.1rem, 3.5vw, 1.35rem);
+    line-height: 1.9;
+    color: var(--gold-light);
+    font-weight: 500;
+    margin-bottom: 16px;
+    font-style: italic;
+  }
+
+  .latin-text .word {
+    display: inline;
+    transition: all 0.3s;
+    border-radius: 2px;
+    padding: 0 1px;
+    cursor: default;
+  }
+
+  .latin-text .word.matched {
+    color: #90ee90;
+    text-shadow: 0 0 8px rgba(144,238,144,0.5);
+  }
+
+  .latin-text .word.current-word {
+    background: rgba(201,168,76,0.2);
+    color: var(--gold-light);
+    box-shadow: 0 0 10px var(--shadow-gold);
+  }
+
+  .phonetic-text {
+    font-size: 0.85rem;
+    color: var(--gold-dim);
+    line-height: 1.8;
+    margin-bottom: 16px;
+    font-style: normal;
+    background: rgba(0,0,0,0.2);
+    padding: 10px 14px;
+    border-left: 2px solid var(--gold-dim);
+    border-radius: 0 4px 4px 0;
+  }
+
+  .phonetic-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: var(--gold-dim);
+    display: block;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+  }
+
+  .english-text {
+    font-size: 0.95rem;
+    color: #9a8060;
+    line-height: 1.8;
+    font-style: italic;
+    margin-top: 8px;
+  }
+
+  .toggle-english {
+    background: none;
+    border: 1px solid rgba(201,168,76,0.2);
+    color: var(--gold-dim);
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    padding: 4px 12px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+    margin-bottom: 10px;
+  }
+
+  .toggle-english:hover {
+    border-color: var(--gold-dim);
+    color: var(--gold);
+  }
+
+  /* ─── CONTROLS ─── */
+  .controls {
+    display: flex;
+    gap: 12px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    padding: 12px 22px;
+    border-radius: 3px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+    color: var(--deep);
+    font-weight: 700;
+    box-shadow: 0 4px 20px var(--shadow-gold);
+  }
+
+  .btn-primary:hover {
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    box-shadow: 0 6px 30px var(--shadow-gold);
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    background: rgba(46,31,10,0.8);
+    color: var(--gold);
+    border: 1px solid var(--gold-dim);
+  }
+
+  .btn-secondary:hover {
+    background: rgba(46,31,10,1);
+    border-color: var(--gold);
+  }
+
+  .btn-mic {
+    background: rgba(139,26,26,0.3);
+    color: #ff9999;
+    border: 1px solid rgba(139,26,26,0.5);
+    font-size: 1.2rem;
+    padding: 12px 20px;
+    min-width: 60px;
+  }
+
+  .btn-mic.listening {
+    background: rgba(139,26,26,0.7);
+    border-color: #ff4444;
+    color: #fff;
+    animation: pulse-mic 1s ease-in-out infinite;
+    box-shadow: 0 0 20px rgba(255,68,68,0.4);
+  }
+
+  @keyframes pulse-mic {
+    0%, 100% { box-shadow: 0 0 10px rgba(255,68,68,0.3); }
+    50% { box-shadow: 0 0 25px rgba(255,68,68,0.6); }
+  }
+
+  .btn-listen {
+    background: rgba(26,42,108,0.4);
+    color: #99aaff;
+    border: 1px solid rgba(26,42,108,0.6);
+    font-size: 1rem;
+    padding: 12px 20px;
+  }
+
+  .btn-listen:hover {
+    background: rgba(26,42,108,0.7);
+    border-color: #8899ff;
+  }
+
+  /* ─── SPEECH STATUS ─── */
+  .speech-status {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: 4px;
+    padding: 14px 16px;
+    margin: 12px 0;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .speech-status-icon { font-size: 1.2rem; flex-shrink: 0; }
+
+  .speech-status-text {
+    font-size: 0.95rem;
+    color: var(--parchment);
+    line-height: 1.5;
+    flex: 1;
+  }
+
+  .speech-status.success { border-color: rgba(144,238,144,0.4); background: rgba(0,50,0,0.3); }
+  .speech-status.listening { border-color: rgba(255,68,68,0.4); background: rgba(50,0,0,0.3); }
+  .speech-status.error { border-color: rgba(255,150,0,0.4); background: rgba(50,25,0,0.3); }
+
+  /* ─── SCORE ─── */
+  .score-bar {
+    height: 6px;
+    background: rgba(201,168,76,0.15);
+    border-radius: 3px;
+    margin: 8px 0;
+    overflow: hidden;
+  }
+
+  .score-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-dim), var(--gold-light));
+    border-radius: 3px;
+    transition: width 0.5s ease;
+    box-shadow: 0 0 8px var(--shadow-gold);
+  }
+
+  .score-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    color: var(--gold-dim);
+    letter-spacing: 0.1em;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* ─── NAVIGATION ─── */
+  .nav-controls {
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+    margin: 16px 0;
+    flex-wrap: wrap;
+  }
+
+  /* ─── STEP INDICATOR ─── */
+  .step-indicator {
+    text-align: center;
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    color: var(--gold-dim);
+    letter-spacing: 0.15em;
+    margin: 8px 0;
+  }
+
+  /* ─── MYSTERY MEDITATION ─── */
+  .mystery-meditation {
+    background: rgba(26,42,108,0.15);
+    border: 1px solid rgba(26,42,108,0.3);
+    border-radius: 4px;
+    padding: 14px 16px;
+    margin: 12px 0;
+    font-style: italic;
+    font-size: 0.95rem;
+    color: #99aacc;
+    line-height: 1.7;
+  }
+
+  /* ─── COMPLETION SCREEN ─── */
+  .completion-card {
+    text-align: center;
+    padding: 40px 24px;
+    background: linear-gradient(160deg, rgba(46,31,10,0.95), rgba(13,10,6,0.98));
+    border: 1px solid var(--gold);
+    border-radius: 4px;
+    box-shadow: 0 0 60px var(--shadow-gold);
+    animation: appear 0.8s ease;
+  }
+
+  @keyframes appear {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .completion-card .big-cross {
+    font-size: 4rem;
+    color: var(--gold);
+    filter: drop-shadow(0 0 20px var(--shadow-gold));
+    animation: float 3s ease-in-out infinite;
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  .completion-card h2 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.5rem;
+    color: var(--gold-light);
+    margin-bottom: 12px;
+    text-shadow: 0 0 20px var(--shadow-gold);
+  }
+
+  .completion-card p {
+    color: var(--parchment);
+    font-size: 1.1rem;
+    line-height: 1.8;
+    margin-bottom: 8px;
+  }
+
+  .final-score {
+    font-family: 'Cinzel', serif;
+    font-size: 2.5rem;
+    color: var(--gold-light);
+    text-shadow: 0 0 20px var(--shadow-gold);
+    margin: 16px 0;
+  }
+
+  /* ─── HOW TO USE ─── */
+  .how-to-card {
+    background: rgba(46,31,10,0.6);
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: 4px;
+    padding: 16px 18px;
+    margin: 12px 0;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--parchment);
+  }
+
+  .how-to-card h3 {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    color: var(--gold-dim);
+    letter-spacing: 0.15em;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+
+  .how-to-card ul { padding-left: 20px; }
+  .how-to-card li { margin-bottom: 6px; }
+  .how-to-card li span { color: var(--gold); }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--dark-brown); }
+  ::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 3px; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 480px) {
+    .mystery-grid { grid-template-columns: 1fr 1fr; }
+    .controls { gap: 8px; }
+    .btn { padding: 10px 16px; font-size: 0.7rem; }
+    .prayer-card { padding: 20px 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <span class="cross-icon">✝</span>
+    <h1>Rosarium Sanctum</h1>
+    <p class="subtitle">Pray the Holy Rosary in Latin</p>
+    <div class="divider"></div>
+    <div class="divider-ornament">✦ ✦ ✦</div>
+  </div>
+
+  <!-- SCREEN 1: WELCOME -->
+  <div id="screen-welcome" class="screen active">
+    <div class="welcome-card">
+      <h2>Welcome, Faithful One</h2>
+      <p>This guide will lead you through the complete Holy Rosary in the ancient Latin tongue — just as it has been prayed for over a thousand years.</p>
+      <p>You will see each prayer in Latin with phonetic guides, hear it spoken aloud, then pray it yourself using your voice. The app will follow your speech and track your progress.</p>
+    </div>
+
+    <div class="how-to-card">
+      <h3>How to Use</h3>
+      <ul>
+        <li><span>🔊 Listen</span> — Hear the prayer in Latin first</li>
+        <li><span>🎤 Speak</span> — Press the mic and pray aloud</li>
+        <li><span>📖 Phonetics</span> — Read the pronunciation guide below each prayer</li>
+        <li><span>📜 English</span> — Tap to reveal the English meaning</li>
+        <li><span>⏭ Next</span> — Move to the next prayer when ready</li>
+      </ul>
+    </div>
+
+    <p style="text-align:center; font-family:'Cinzel',serif; font-size:0.8rem; color:var(--gold-dim); letter-spacing:0.15em; margin:20px 0 12px;">SELECT YOUR MYSTERIES</p>
+
+    <div class="mystery-grid">
+      <button class="mystery-btn" onclick="selectMystery('joyful')">
+        <span class="mystery-emoji">🌹</span>
+        Mysteria Gaudiosa
+        <span class="mystery-day">Joyful · Mon & Sat</span>
+      </button>
+      <button class="mystery-btn" onclick="selectMystery('sorrowful')">
+        <span class="mystery-emoji">🩸</span>
+        Mysteria Dolorosa
+        <span class="mystery-day">Sorrowful · Tue & Fri</span>
+      </button>
+      <button class="mystery-btn" onclick="selectMystery('glorious')">
+        <span class="mystery-emoji">☀️</span>
+        Mysteria Gloriosa
+        <span class="mystery-day">Glorious · Wed & Sun</span>
+      </button>
+      <button class="mystery-btn" onclick="selectMystery('luminous')">
+        <span class="mystery-emoji">💡</span>
+        Mysteria Luminosa
+        <span class="mystery-day">Luminous · Thursday</span>
+      </button>
+    </div>
+
+    <div class="controls" style="justify-content:center; margin-top:24px;">
+      <button class="btn btn-primary" onclick="startRosary()" id="start-btn" style="opacity:0.4;pointer-events:none;">
+        ✝ Begin the Rosary
+      </button>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: PRAYING -->
+  <div id="screen-pray" class="screen">
+
+    <!-- Beads -->
+    <div class="beads-container" id="beads-display"></div>
+
+    <!-- Decade info -->
+    <div class="decade-info">
+      <span class="decade-label" id="decade-label">Opening Prayers</span>
+      <div class="mystery-title" id="mystery-title-display"></div>
+    </div>
+
+    <!-- Step indicator -->
+    <div class="step-indicator" id="step-indicator">Step 1 of 75</div>
+
+    <!-- Mystery meditation -->
+    <div class="mystery-meditation" id="mystery-meditation" style="display:none;"></div>
+
+    <!-- Prayer Card -->
+    <div class="prayer-card">
+      <div class="prayer-name" id="prayer-name-label">Signum Crucis</div>
+
+      <div class="latin-text" id="latin-display"></div>
+
+      <div class="phonetic-text">
+        <span class="phonetic-label">Pronunciation Guide</span>
+        <span id="phonetic-display"></span>
+      </div>
+
+      <button class="toggle-english" onclick="toggleEnglish()">📜 Show English</button>
+      <div class="english-text" id="english-display" style="display:none;"></div>
+    </div>
+
+    <!-- Speech Status -->
+    <div class="speech-status" id="speech-status">
+      <span class="speech-status-icon">🎙️</span>
+      <span class="speech-status-text">Press <strong>Listen</strong> to hear the prayer, or <strong>Speak</strong> to pray aloud.</span>
+    </div>
+
+    <!-- Score bar -->
+    <div style="padding: 0 4px;">
+      <div class="score-label">
+        <span>Recognition Score</span>
+        <span id="score-percent">0%</span>
+      </div>
+      <div class="score-bar">
+        <div class="score-fill" id="score-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+      <button class="btn btn-listen" id="btn-listen" onclick="listenPrayer()">🔊 Listen</button>
+      <button class="btn btn-mic" id="btn-speak" onclick="toggleSpeech()">🎤 Speak</button>
+      <button class="btn btn-secondary" onclick="skipToNext()">Skip ⏭</button>
+    </div>
+
+    <!-- Nav -->
+    <div class="nav-controls">
+      <button class="btn btn-secondary" onclick="goBack()">← Back</button>
+      <button class="btn btn-primary" id="btn-next" onclick="nextStep()">Next Prayer →</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: COMPLETE -->
+  <div id="screen-complete" class="screen">
+    <div class="completion-card">
+      <span class="big-cross">✝</span>
+      <h2>Deo Gratias</h2>
+      <p>Thanks be to God. You have completed the Holy Rosary in Latin.</p>
+      <div class="final-score" id="final-score-display">85%</div>
+      <p style="color:var(--gold-dim); font-size:0.9rem;">Overall recognition score</p>
+      <div class="divider" style="margin:20px auto;"></div>
+      <p style="font-style:italic; color:var(--gold-dim);">"Sub tuum praesidium confugimus, Sancta Dei Genetrix."</p>
+      <p style="font-size:0.85rem; color:#6a5030; margin-top:4px;">We fly to thy protection, O Holy Mother of God.</p>
+      <div class="controls" style="margin-top:24px; justify-content:center;">
+        <button class="btn btn-primary" onclick="restartRosary()">✝ Pray Again</button>
+        <button class="btn btn-secondary" onclick="showWelcome()">← Change Mysteries</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA: PRAYERS
+// ═══════════════════════════════════════════════
+
+const PRAYERS = {
+  signumCrucis: {
+    name: "Signum Crucis",
+    latin: "In nomine Patris et Filii et Spiritus Sancti. Amen.",
+    phonetic: "In NO-min-eh PAT-ris et FEE-lee-ee et SPEE-ri-toos SANK-tee. AH-men.",
+    english: "In the name of the Father, and of the Son, and of the Holy Spirit. Amen."
+  },
+  apostolicumCredo: {
+    name: "Credo Apostolicum",
+    latin: "Credo in Deum Patrem omnipotentem, Creatorem caeli et terrae. Et in Iesum Christum, Filium eius unicum, Dominum nostrum: qui conceptus est de Spiritu Sancto, natus ex Maria Virgine, passus sub Pontio Pilato, crucifixus, mortuus, et sepultus, descendit ad inferos, tertia die resurrexit a mortuis, ascendit ad caelos, sedet ad dexteram Dei Patris omnipotentis, inde venturus est iudicare vivos et mortuos. Credo in Spiritum Sanctum, sanctam Ecclesiam catholicam, sanctorum communionem, remissionem peccatorum, carnis resurrectionem, vitam aeternam. Amen.",
+    phonetic: "KREH-doh in DEH-oom PAT-rem om-nee-POH-ten-tem, kreh-ah-TOH-rem CHEH-lee et TER-reh. Et in YEH-soom KREE-stoom, FEE-lee-oom EH-yoos OO-nee-koom, DOH-mee-noom NOS-troom: kwee kon-TSEP-toos est deh SPEE-ri-too SANK-toh, NAH-toos ex MAH-ree-ah VEER-ji-neh, PAS-soos soob PON-tee-oh PEE-lah-toh, kroo-tsee-FEEK-soos, MOR-too-oos, et seh-POOL-toos, deh-SHEN-dit ad IN-fer-ohs, TER-shee-ah DEE-eh reh-soo-REK-sit ah MOR-too-ees, ah-SHEN-dit ad CHEH-lohs, SEH-det ad DEK-ste-ram DEH-ee PAT-ris om-nee-POH-ten-tis, IN-deh ven-TOO-roos est yoo-dee-KAH-reh VEE-vohs et MOR-too-ohs. KREH-doh in SPEE-ri-toom SANK-toom, SANK-tam ek-KLEH-see-am kah-TOH-lee-kam, SANK-toh-room kom-moo-nee-OH-nem, reh-mis-see-OH-nem pek-kah-TOH-room, KAR-nis reh-soo-rek-see-OH-nem, VEE-tam eh-TER-nam. AH-men.",
+    english: "I believe in God, the Father Almighty, Creator of heaven and earth, and in Jesus Christ, His only Son, our Lord: who was conceived by the Holy Spirit, born of the Virgin Mary, suffered under Pontius Pilate, was crucified, died, and was buried; He descended into hell; on the third day He rose again from the dead; He ascended into heaven, and is seated at the right hand of God the Father Almighty; from there He will come to judge the living and the dead. I believe in the Holy Spirit, the holy Catholic Church, the communion of saints, the forgiveness of sins, the resurrection of the body, and life everlasting. Amen."
+  },
+  paterNoster: {
+    name: "Pater Noster",
+    latin: "Pater noster, qui es in caelis, sanctificetur nomen tuum. Adveniat regnum tuum. Fiat voluntas tua, sicut in caelo et in terra. Panem nostrum quotidianum da nobis hodie, et dimitte nobis debita nostra, sicut et nos dimittimus debitoribus nostris. Et ne nos inducas in tentationem, sed libera nos a malo. Amen.",
+    phonetic: "PAH-ter NOS-ter, kwee es in CHEH-lees, sank-tee-fee-TSAY-toor NOH-men TOO-oom. Ad-VEH-nee-at REG-noom TOO-oom. FEE-at vo-LOON-tas TOO-ah, SEE-koot in CHEH-loh et in TER-rah. PAH-nem NOS-troom kwoh-tee-dee-AH-noom dah NOH-bees HOH-dee-eh, et dee-MIT-teh NOH-bees DEB-ee-tah NOS-trah, SEE-koot et nohs dee-MIT-tee-moos deh-bee-TOH-ree-boos NOS-trees. Et neh nohs een-DOO-kahs in ten-tah-tsee-OH-nem, sed LEE-beh-rah nohs ah MAH-loh. AH-men.",
+    english: "Our Father, who art in heaven, hallowed be thy name. Thy kingdom come. Thy will be done on earth as it is in heaven. Give us this day our daily bread, and forgive us our trespasses, as we forgive those who trespass against us. And lead us not into temptation, but deliver us from evil. Amen."
+  },
+  aveMaria: {
+    name: "Ave Maria",
+    latin: "Ave Maria, gratia plena, Dominus tecum. Benedicta tu in mulieribus, et benedictus fructus ventris tui, Iesus. Sancta Maria, Mater Dei, ora pro nobis peccatoribus, nunc et in hora mortis nostrae. Amen.",
+    phonetic: "AH-veh mah-REE-ah, GRAH-tsee-ah PLEH-nah, DOH-mee-noos TEH-koom. Beh-neh-DEEK-tah too in moo-lee-EH-ree-boos, et beh-neh-DEEK-toos FROOK-toos VEN-tris TOO-ee, YEH-soos. SANK-tah mah-REE-ah, MAH-ter DEH-ee, OH-rah proh NOH-bees pek-kah-TOH-ree-boos, noonk et in HOH-rah MOR-tis NOS-treh. AH-men.",
+    english: "Hail Mary, full of grace, the Lord is with thee. Blessed art thou among women, and blessed is the fruit of thy womb, Jesus. Holy Mary, Mother of God, pray for us sinners, now and at the hour of our death. Amen."
+  },
+  gloriaPatri: {
+    name: "Gloria Patri",
+    latin: "Gloria Patri, et Filio, et Spiritui Sancto. Sicut erat in principio, et nunc, et semper, et in saecula saeculorum. Amen.",
+    phonetic: "GLOH-ree-ah PAT-ree, et FEE-lee-oh, et spee-REE-too-ee SANK-toh. SEE-koot EH-rat in prin-TSEE-pee-oh, et noonk, et SEM-per, et in SEH-koo-lah seh-koo-LOH-room. AH-men.",
+    english: "Glory be to the Father, and to the Son, and to the Holy Spirit. As it was in the beginning, is now, and ever shall be, world without end. Amen."
+  },
+  oMiIesu: {
+    name: "O Mi Iesu (Fatima Prayer)",
+    latin: "O mi Iesu, dimitte nobis debita nostra, libera nos ab igne inferni, perduc in caelum omnes animas, praesertim eas, quae misericordiae tuae maxime indigent.",
+    phonetic: "Oh mee YEH-soo, dee-MIT-teh NOH-bees DEB-ee-tah NOS-trah, LEE-beh-rah nohs ab EEG-neh in-FER-nee, PER-dook in CHEH-loom OM-nes AH-nee-mahs, preh-SER-tim EH-ahs, kweh mee-seh-ree-KOR-dee-eh TOO-eh MAK-see-meh IN-dee-gent.",
+    english: "O my Jesus, forgive us our sins, save us from the fires of hell, lead all souls to heaven, especially those most in need of Thy mercy."
+  },
+  salveRegina: {
+    name: "Salve Regina",
+    latin: "Salve, Regina, Mater misericordiae, vita, dulcedo, et spes nostra, salve. Ad te clamamus, exsules filii Hevae. Ad te suspiramus, gementes et flentes in hac lacrimarum valle. Eia ergo, advocata nostra, illos tuos misericordes oculos ad nos converte. Et Iesum, benedictum fructum ventris tui, nobis post hoc exsilium ostende. O clemens, O pia, O dulcis Virgo Maria.",
+    phonetic: "SAL-veh, reh-JEE-nah, MAH-ter mee-seh-ree-KOR-dee-eh, VEE-tah, dool-CHEH-doh, et spehs NOS-trah, SAL-veh. Ad teh klah-MAH-moos, ek-SOO-les FEE-lee-ee HEH-veh. Ad teh soos-pee-RAH-moos, jeh-MEN-tes et FLEN-tes in hak lah-kree-MAH-room VAL-leh. EH-yah ER-goh, ahd-voh-KAH-tah NOS-trah, ILL-ohs TOO-ohs mee-seh-ree-KOR-des OH-koo-lohs ad nohs kon-VER-teh. Et YEH-soom, beh-neh-DEEK-toom FROOK-toom VEN-tris TOO-ee, NOH-bees pohst hok ek-SEEL-ee-oom os-TEN-deh. Oh KLEH-mens, oh PEE-ah, oh DOOL-chees VEER-goh mah-REE-ah.",
+    english: "Hail, Holy Queen, Mother of Mercy, our life, our sweetness and our hope. To thee do we cry, poor banished children of Eve. To thee do we send up our sighs, mourning and weeping in this valley of tears. Turn then, most gracious advocate, thine eyes of mercy toward us. And after this our exile, show unto us the blessed fruit of thy womb, Jesus. O clement, O loving, O sweet Virgin Mary."
+  }
+};
+
+const MYSTERIES = {
+  joyful: {
+    name: "Mysteria Gaudiosa",
+    english: "The Joyful Mysteries",
+    list: [
+      { latin: "Annuntiatio", english: "The Annunciation", meditation: "The Angel Gabriel announces to Mary that she will conceive the Son of God." },
+      { latin: "Visitatio", english: "The Visitation", meditation: "Mary visits her cousin Elizabeth, who exclaims: 'Blessed are you among women!'" },
+      { latin: "Nativitas Domini", english: "The Nativity", meditation: "Jesus, the Son of God, is born in a stable in Bethlehem." },
+      { latin: "Praesentatio in Templo", english: "The Presentation", meditation: "Mary and Joseph present the infant Jesus in the Temple of Jerusalem." },
+      { latin: "Inventio in Templo", english: "Finding in the Temple", meditation: "Jesus is found in the Temple, seated among the teachers, listening and asking questions." }
+    ]
+  },
+  sorrowful: {
+    name: "Mysteria Dolorosa",
+    english: "The Sorrowful Mysteries",
+    list: [
+      { latin: "Agonia in Horto", english: "Agony in the Garden", meditation: "Jesus prays in Gethsemane, sweating blood as He accepts the Father's will." },
+      { latin: "Flagellatio", english: "The Scourging", meditation: "Jesus is tied to a pillar and scourged mercilessly by the Roman soldiers." },
+      { latin: "Coronatio Spinis", english: "Crowning with Thorns", meditation: "The soldiers place a crown of thorns on Jesus's head and mock Him as King." },
+      { latin: "Baiulatio Crucis", english: "Carrying the Cross", meditation: "Jesus carries His cross through Jerusalem to Calvary." },
+      { latin: "Crucifixio", english: "The Crucifixion", meditation: "Jesus is nailed to the cross and dies for the sins of all humanity." }
+    ]
+  },
+  glorious: {
+    name: "Mysteria Gloriosa",
+    english: "The Glorious Mysteries",
+    list: [
+      { latin: "Resurrectio", english: "The Resurrection", meditation: "Jesus rises gloriously from the dead on the third day." },
+      { latin: "Ascensio", english: "The Ascension", meditation: "Jesus ascends into heaven forty days after His Resurrection." },
+      { latin: "Descensus Spiritus Sancti", english: "Descent of the Holy Spirit", meditation: "The Holy Spirit descends upon Mary and the Apostles at Pentecost." },
+      { latin: "Assumptio Mariae", english: "Assumption of Mary", meditation: "At the end of her earthly life, Mary is assumed body and soul into heavenly glory." },
+      { latin: "Coronatio Mariae", english: "Coronation of Mary", meditation: "Mary is crowned Queen of Heaven and Earth by her Divine Son." }
+    ]
+  },
+  luminous: {
+    name: "Mysteria Luminosa",
+    english: "The Luminous Mysteries",
+    list: [
+      { latin: "Baptismus in Iordane", english: "Baptism in the Jordan", meditation: "Jesus is baptized by John in the Jordan, and the Father proclaims Him His Beloved Son." },
+      { latin: "Epiphania ad Nuptias Canae", english: "Wedding at Cana", meditation: "At Mary's request, Jesus performs His first miracle, turning water into wine." },
+      { latin: "Proclamatio Regni Dei", english: "Proclamation of the Kingdom", meditation: "Jesus proclaims the Kingdom of God and calls all to conversion and faith." },
+      { latin: "Transfiguratio", english: "The Transfiguration", meditation: "Jesus is transfigured on Mount Tabor and shines with divine glory." },
+      { latin: "Institutio Eucharistiae", english: "Institution of the Eucharist", meditation: "Jesus institutes the Eucharist at the Last Supper." }
+    ]
+  }
+};
+
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+
+let selectedMystery = null;
+let currentStepIndex = 0;
+let totalScore = 0;
+let scoredSteps = 0;
+let recognition = null;
+let isListening = false;
+let synth = window.speechSynthesis;
+let steps = [];
+let englishVisible = false;
+
+// Build the full sequence of steps for the Rosary
+function buildSteps(mysteryKey) {
+  const mystery = MYSTERIES[mysteryKey];
+  const s = [];
+
+  // Opening
+  s.push({ type: 'prayer', prayer: PRAYERS.signumCrucis, label: 'Opening', beadIndex: -1 });
+  s.push({ type: 'prayer', prayer: PRAYERS.apostolicumCredo, label: 'Opening', beadIndex: -1 });
+  s.push({ type: 'prayer', prayer: PRAYERS.paterNoster, label: 'Opening — For Faith, Hope, and Charity', beadIndex: 0 });
+  s.push({ type: 'prayer', prayer: PRAYERS.aveMaria, label: 'Opening — 1st Hail Mary (Faith)', beadIndex: 1 });
+  s.push({ type: 'prayer', prayer: PRAYERS.aveMaria, label: 'Opening — 2nd Hail Mary (Hope)', beadIndex: 2 });
+  s.push({ type: 'prayer', prayer: PRAYERS.aveMaria, label: 'Opening — 3rd Hail Mary (Charity)', beadIndex: 3 });
+  s.push({ type: 'prayer', prayer: PRAYERS.gloriaPatri, label: 'Opening', beadIndex: 3 });
+
+  // 5 Decades
+  for (let d = 0; d < 5; d++) {
+    const m = mystery.list[d];
+    const beadBase = 4 + d * 11;
+
+    s.push({ type: 'mystery', mystery: m, decadeNum: d + 1, label: `Decade ${d + 1}`, beadIndex: beadBase });
+    s.push({ type: 'prayer', prayer: PRAYERS.paterNoster, label: `Decade ${d + 1} — Our Father`, beadIndex: beadBase });
+
+    for (let h = 0; h < 10; h++) {
+      s.push({ type: 'prayer', prayer: PRAYERS.aveMaria, label: `Decade ${d + 1} — Hail Mary ${h + 1}`, beadIndex: beadBase + 1 + h });
+    }
+    s.push({ type: 'prayer', prayer: PRAYERS.gloriaPatri, label: `Decade ${d + 1} — Glory Be`, beadIndex: beadBase + 10 });
+    s.push({ type: 'prayer', prayer: PRAYERS.oMiIesu, label: `Decade ${d + 1} — Fatima Prayer`, beadIndex: beadBase + 10 });
+  }
+
+  // Closing
+  s.push({ type: 'prayer', prayer: PRAYERS.salveRegina, label: 'Closing Prayer', beadIndex: 58 });
+
+  return s;
+}
+
+// ═══════════════════════════════════════════════
+// BEAD DISPLAY
+// ═══════════════════════════════════════════════
+
+function buildBeads() {
+  const el = document.getElementById('beads-display');
+  el.innerHTML = '';
+  // Simplified visual: opening 4 + 5 decades of 11 + closing = 59 logical positions
+  const positions = [];
+  positions.push({ type: 'pater' }); // Apostles Creed/opening
+  for (let i = 0; i < 3; i++) positions.push({ type: 'ave' }); // 3 opening Aves
+  for (let d = 0; d < 5; d++) {
+    positions.push({ type: 'pater' }); // Our Father
+    for (let h = 0; h < 10; h++) positions.push({ type: 'ave' });
+  }
+  positions.push({ type: 'pater' }); // Closing
+
+  positions.forEach((p, i) => {
+    const b = document.createElement('div');
+    b.className = 'bead ' + (p.type === 'pater' ? 'pater' : '');
+    b.id = 'bead-' + i;
+    el.appendChild(b);
+  });
+}
+
+function updateBeads() {
+  const step = steps[currentStepIndex];
+  if (!step) return;
+  const beadIndex = step.beadIndex;
+  document.querySelectorAll('.bead').forEach((b, i) => {
+    b.className = 'bead' + (b.classList.contains('pater') ? ' pater' : '');
+    if (i < beadIndex) b.classList.add('done');
+    else if (i === beadIndex) b.classList.add('current');
+  });
+}
+
+// ═══════════════════════════════════════════════
+// UI FUNCTIONS
+// ═══════════════════════════════════════════════
+
+function selectMystery(key) {
+  selectedMystery = key;
+  document.querySelectorAll('.mystery-btn').forEach(b => b.classList.remove('selected'));
+  event.currentTarget.classList.add('selected');
+  const startBtn = document.getElementById('start-btn');
+  startBtn.style.opacity = '1';
+  startBtn.style.pointerEvents = 'auto';
+}
+
+function startRosary() {
+  if (!selectedMystery) return;
+  steps = buildSteps(selectedMystery);
+  currentStepIndex = 0;
+  totalScore = 0;
+  scoredSteps = 0;
+  showScreen('screen-pray');
+  buildBeads();
+  renderStep();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function renderStep() {
+  const step = steps[currentStepIndex];
+  if (!step) { showCompletion(); return; }
+
+  englishVisible = false;
+  document.getElementById('english-display').style.display = 'none';
+  document.querySelector('.toggle-english').textContent = '📜 Show English';
+
+  // Step indicator
+  document.getElementById('step-indicator').textContent = `Step ${currentStepIndex + 1} of ${steps.length}`;
+
+  // Decade label
+  document.getElementById('decade-label').textContent = step.label || '';
+
+  // Mystery title
+  const mysteryTitle = MYSTERIES[selectedMystery]?.name || '';
+  document.getElementById('mystery-title-display').textContent = mysteryTitle;
+
+  // Mystery meditation block
+  const medEl = document.getElementById('mystery-meditation');
+  if (step.type === 'mystery') {
+    medEl.style.display = 'block';
+    medEl.innerHTML = `<strong style="color:var(--gold);font-family:'Cinzel',serif;">${step.mystery.latin}</strong> — ${step.mystery.english}<br><em style="font-size:0.9rem;color:#8899cc;">${step.mystery.meditation}</em>`;
+    document.getElementById('prayer-name-label').textContent = 'Mysterium — Meditate';
+    document.getElementById('latin-display').innerHTML = `<span style="color:var(--gold-dim);font-style:italic;">Contemplate this mystery before the decade begins.</span>`;
+    document.getElementById('phonetic-display').textContent = 'Take a moment of silent prayer...';
+    document.getElementById('english-display').textContent = step.mystery.meditation;
+    updateBeads();
+    resetSpeechUI();
+    return;
+  }
+
+  medEl.style.display = 'none';
+
+  const prayer = step.prayer;
+  document.getElementById('prayer-name-label').textContent = prayer.name;
+
+  // Render Latin with word spans for highlighting
+  const words = prayer.latin.split(' ');
+  document.getElementById('latin-display').innerHTML = words.map((w, i) =>
+    `<span class="word" id="word-${i}">${w} </span>`
+  ).join('');
+
+  document.getElementById('phonetic-display').textContent = prayer.phonetic;
+  document.getElementById('english-display').textContent = prayer.english;
+
+  updateBeads();
+  resetSpeechUI();
+}
+
+function resetSpeechUI() {
+  stopListening();
+  setStatus('idle', '🎙️', 'Press <strong>Listen</strong> to hear the prayer, or <strong>Speak</strong> to pray aloud.');
+  updateScore(0);
+}
+
+function toggleEnglish() {
+  englishVisible = !englishVisible;
+  document.getElementById('english-display').style.display = englishVisible ? 'block' : 'none';
+  document.querySelector('.toggle-english').textContent = englishVisible ? '📜 Hide English' : '📜 Show English';
+}
+
+function setStatus(type, icon, msg) {
+  const el = document.getElementById('speech-status');
+  el.className = 'speech-status ' + type;
+  el.querySelector('.speech-status-icon').textContent = icon;
+  el.querySelector('.speech-status-text').innerHTML = msg;
+}
+
+function updateScore(pct) {
+  document.getElementById('score-percent').textContent = Math.round(pct) + '%';
+  document.getElementById('score-fill').style.width = pct + '%';
+}
+
+// ═══════════════════════════════════════════════
+// SPEECH: LISTEN (TTS)
+// ═══════════════════════════════════════════════
+
+function listenPrayer() {
+  const step = steps[currentStepIndex];
+  if (!step || step.type === 'mystery') return;
+
+  synth.cancel();
+  const text = step.prayer.english; // Use English for intelligibility; Latin TTS is often poor
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'en-US';
+  utter.rate = 0.85;
+  utter.pitch = 0.9;
+
+  // Try to find a calm voice
+  const voices = synth.getVoices();
+  const preferred = voices.find(v => v.lang.startsWith('en') && v.name.includes('Daniel'))
+    || voices.find(v => v.lang.startsWith('en'));
+  if (preferred) utter.voice = preferred;
+
+  setStatus('listening', '🔊', 'Listening to the prayer in English... Follow along with the Latin text above.');
+  utter.onend = () => setStatus('idle', '🎙️', 'Now try speaking the Latin prayer. Press <strong>Speak</strong>.');
+  synth.speak(utter);
+}
+
+// ═══════════════════════════════════════════════
+// SPEECH: SPEAK (STT)
+// ═══════════════════════════════════════════════
+
+function toggleSpeech() {
+  if (isListening) { stopListening(); return; }
+  startListening();
+}
+
+function startListening() {
+  const step = steps[currentStepIndex];
+  if (!step || step.type === 'mystery') {
+    setStatus('error', '⚠️', 'No prayer to recognize at this step. Press Next.');
+    return;
+  }
+
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    setStatus('error', '⚠️', 'Speech recognition is not supported in this browser. Try <strong>Chrome on Android</strong> for best results.');
+    return;
+  }
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SpeechRecognition();
+  recognition.lang = 'la'; // Latin
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 3;
+
+  let fullTranscript = '';
+
+  recognition.onstart = () => {
+    isListening = true;
+    document.getElementById('btn-speak').className = 'btn btn-mic listening';
+    document.getElementById('btn-speak').textContent = '⏹ Stop';
+    setStatus('listening', '🔴', 'Listening... Pray the Latin prayer slowly and clearly.');
+  };
+
+  recognition.onresult = (e) => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) fullTranscript += t + ' ';
+      else interim = t;
+    }
+
+    const combined = fullTranscript + interim;
+    const score = computeScore(combined, step.prayer.latin);
+    updateScore(score * 100);
+    highlightWords(combined, step.prayer.latin);
+
+    if (score > 0.5) {
+      setStatus('success', '✅', `Good! Recognition score: <strong>${Math.round(score * 100)}%</strong>. Keep going or press Next.`);
+    } else if (combined.length > 5) {
+      setStatus('listening', '🔴', `Heard: "<em>${combined.trim()}</em>" — Keep praying...`);
+    }
+  };
+
+  recognition.onerror = (e) => {
+    if (e.error === 'language-not-supported') {
+      // Fallback to English
+      recognition.lang = 'en-US';
+      setStatus('error', '⚠️', 'Latin not supported on this device. Switched to English recognition — pray slowly and clearly.');
+      recognition.start();
+      return;
+    }
+    if (e.error === 'no-speech') {
+      setStatus('error', '🎙️', 'No speech detected. Speak louder and closer to your microphone.');
+    } else {
+      setStatus('error', '⚠️', `Error: ${e.error}. Try again or use the Skip button.`);
+    }
+    stopListening();
+  };
+
+  recognition.onend = () => {
+    if (isListening) {
+      // Auto-restart for continuous prayer
+      try { recognition.start(); } catch(e) {}
+    }
+  };
+
+  try {
+    recognition.start();
+  } catch(e) {
+    setStatus('error', '⚠️', 'Could not start microphone. Please allow microphone access.');
+  }
+}
+
+function stopListening() {
+  isListening = false;
+  if (recognition) { try { recognition.stop(); } catch(e) {} recognition = null; }
+  document.getElementById('btn-speak').className = 'btn btn-mic';
+  document.getElementById('btn-speak').textContent = '🎤 Speak';
+}
+
+// ═══════════════════════════════════════════════
+// SCORING: FUZZY MATCH
+// ═══════════════════════════════════════════════
+
+function normalize(str) {
+  return str.toLowerCase()
+    .replace(/[^a-z\s]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function computeScore(spoken, latin) {
+  const spokenWords = normalize(spoken).split(' ').filter(Boolean);
+  const latinWords = normalize(latin).split(' ').filter(Boolean);
+  if (spokenWords.length === 0) return 0;
+
+  let matched = 0;
+  latinWords.forEach(lw => {
+    if (spokenWords.some(sw => fuzzyMatch(sw, lw))) matched++;
+  });
+  return Math.min(matched / latinWords.length, 1);
+}
+
+function fuzzyMatch(a, b) {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 4) return false;
+  // Common Latin->English phonetic mappings
+  const normalize2 = s => s
+    .replace(/ae/g, 'e').replace(/oe/g, 'e')
+    .replace(/c([ei])/g, 'ch$1').replace(/ti([aeiou])/g, 'si$1')
+    .replace(/ph/g, 'f').replace(/th/g, 't').replace(/v/g, 'w')
+    .replace(/j/g, 'y').replace(/u([aeiou])/g, 'w$1');
+  if (normalize2(a) === normalize2(b)) return true;
+  // Levenshtein similarity
+  return levenshtein(a, b) <= Math.floor(Math.max(a.length, b.length) * 0.4);
+}
+
+function levenshtein(a, b) {
+  const m = a.length, n = b.length;
+  const dp = Array.from({length: m+1}, (_, i) => Array.from({length: n+1}, (_, j) => i ? (j ? 0 : i) : j));
+  for (let i = 1; i <= m; i++)
+    for (let j = 1; j <= n; j++)
+      dp[i][j] = a[i-1] === b[j-1] ? dp[i-1][j-1] : 1 + Math.min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]);
+  return dp[m][n];
+}
+
+function highlightWords(spoken, latin) {
+  const spokenWords = normalize(spoken).split(' ').filter(Boolean);
+  const latinWords = normalize(latin).split(' ');
+  latinWords.forEach((lw, i) => {
+    const el = document.getElementById('word-' + i);
+    if (!el) return;
+    if (spokenWords.some(sw => fuzzyMatch(sw, lw))) {
+      el.className = 'word matched';
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════
+
+function nextStep() {
+  // Record score
+  const pct = parseFloat(document.getElementById('score-percent').textContent) || 0;
+  const step = steps[currentStepIndex];
+  if (step && step.type === 'prayer') {
+    totalScore += pct;
+    scoredSteps++;
+  }
+  stopListening();
+  synth.cancel();
+
+  currentStepIndex++;
+  if (currentStepIndex >= steps.length) { showCompletion(); return; }
+  renderStep();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function skipToNext() { nextStep(); }
+
+function goBack() {
+  if (currentStepIndex === 0) { showScreen('screen-welcome'); return; }
+  stopListening();
+  synth.cancel();
+  currentStepIndex--;
+  renderStep();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showCompletion() {
+  stopListening();
+  synth.cancel();
+  showScreen('screen-complete');
+  const avg = scoredSteps > 0 ? Math.round(totalScore / scoredSteps) : 0;
+  document.getElementById('final-score-display').textContent = avg + '%';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function restartRosary() {
+  startRosary();
+}
+
+function showWelcome() {
+  stopListening();
+  synth.cancel();
+  showScreen('screen-welcome');
+}
+
+// Init voices
+window.speechSynthesis.onvoiceschanged = () => {};
+</script>
+</body>
+</html>
